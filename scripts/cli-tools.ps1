@@ -1,4 +1,4 @@
-function global:Invoke-RequiredExternalCommand {
+﻿function global:Invoke-RequiredExternalCommand {
     param(
         [Parameter(Mandatory)]
         [string] $CommandName,

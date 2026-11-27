@@ -1,3 +1,23 @@
+﻿function global:Start-WezTermPowerShell {
+    param(
+        [Parameter(Mandatory)]
+        [string] $ProfilePath
+    )
+
+    if ($PSVersionTable.PSEdition -ne "Desktop") {
+        return
+    }
+
+    $pwsh = Get-Command "pwsh" -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($pwsh) {
+        & $pwsh.Source -NoLogo -NoProfile -ExecutionPolicy Bypass -NoExit -File $ProfilePath
+        $exitCode = if ($null -eq $LASTEXITCODE) { 0 } else { $LASTEXITCODE }
+        exit $exitCode
+    }
+
+    Write-Warning "未找到 PowerShell 7（pwsh），回退到 Windows PowerShell 5.1。"
+}
+
 $env:VSCODE_SHELL_INTEGRATION = "0"
 $env:VSCODE_NONCE = $null
 $env:VSCODE_STABLE = $null

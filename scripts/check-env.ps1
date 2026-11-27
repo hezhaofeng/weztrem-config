@@ -1,4 +1,4 @@
-param(
+﻿param(
     [switch] $Json,
     [switch] $SkipWezTermConfigCheck
 )
@@ -333,8 +333,8 @@ Test-PathItem -Path (Join-Path $RepoRoot "scripts\environment-tools.ps1") -Categ
 Test-PathItem -Path (Join-Path $RepoRoot "scripts\git-worktree-tools.ps1") -Category "WezTerm" -Name "Git worktree 辅助脚本" -Level Required
 Test-PathItem -Path (Join-Path $RepoRoot "backdrops\space.png") -Category "WezTerm" -Name "背景图片 space.png" -Level Optional -Note "配置当前使用纯色背景，该图片未启用，保留备用。"
 
-Test-CommandTool -Name "pwsh" -Category "Shell/启动项" -Level Required -DisplayName "PowerShell 7" -InstallHint "winget install Microsoft.PowerShell" -VersionArgs @("-NoLogo", "-NoProfile", "-Command", '$PSVersionTable.PSVersion.ToString()')
-Test-CommandTool -Name "powershell" -Category "Shell/启动项" -Level Required -DisplayName "Windows PowerShell" -VersionArgs @("-NoLogo", "-NoProfile", "-Command", '$PSVersionTable.PSVersion.ToString()')
+Test-CommandTool -Name "powershell" -Category "Shell/启动项" -Level Required -DisplayName "Windows PowerShell" -Note "Windows 下的稳定启动入口；PowerShell 7 缺失时由此运行。" -VersionArgs @("-NoLogo", "-NoProfile", "-Command", '$PSVersionTable.PSVersion.ToString()')
+Test-CommandTool -Name "pwsh" -Category "Shell/启动项" -Level Optional -DisplayName "PowerShell 7（可选）" -Note "存在时默认启动脚本会自动切换，否则回退到 Windows PowerShell 5.1。" -InstallHint "winget install Microsoft.PowerShell" -VersionArgs @("-NoLogo", "-NoProfile", "-Command", '$PSVersionTable.PSVersion.ToString()')
 Test-CommandTool -Name "cmd" -Category "Shell/启动项" -Level Required -DisplayName "命令提示符" -VersionArgs @("/c", "ver")
 Test-CommandTool -Name "git" -Category "Shell/启动项" -Level Required -DisplayName "Git CLI" -InstallHint "winget install Git.Git"
 Test-CommandTool -Name "nu" -Category "Shell/启动项" -Level Optional -DisplayName "Nushell" -InstallHint "winget install Nushell.Nushell"

@@ -4,7 +4,7 @@
 
 ## 当前特性
 
-- 默认 Shell：Windows 下使用 PowerShell 7，并加载 `scripts/pwsh-wezterm.ps1`。
+- 默认 Shell：Windows 下通过 `powershell.exe` 启动 `scripts/pwsh-wezterm.ps1`；检测到 PowerShell 7 时自动切换到 `pwsh`，否则使用 Windows PowerShell 5.1。
 - 渲染后端：`WebGpu`，优先使用高性能 GPU，`max_fps = 60`；光标缓动为 Constant，`animation_fps = 1` 以降低空闲功耗。
 - 主题配色：`Gruvbox dark, medium (base16)`。
 - 背景：使用纯色 `#161A22`，关闭透明和 Windows 背景特效以降低全屏/还原时的合成压力。
@@ -46,7 +46,8 @@
 ### 必需项
 
 - WezTerm
-- PowerShell 7：`pwsh`
+- Windows PowerShell 5.1：`powershell.exe`（Windows 必备）
+- PowerShell 7：`pwsh`（可选，存在时默认启动脚本自动切换）
 - Nerd Font：
   - `JetBrainsMono NF`
   - `MesloLGM Nerd Font`
@@ -85,22 +86,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-env.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-env.ps1 -Json
 ```
 
-这个脚本只做检测，不会安装软件，也不会修改系统。它会检查 WezTerm 配置加载、启动项、AI CLI、字体和背景图片是否就绪。
+这个脚本只做检测，不会安装软件，也不会修改系统。它会检查 WezTerm 配置加载、启动项、AI CLI、字体和背景图片是否就绪。PowerShell 7 是可选项，只有 Windows PowerShell 5.1 缺失时才会阻塞启动。
 
 ## 启动项
 
-Windows 下默认启动：
+Windows 下默认启动入口始终使用系统自带的 `powershell.exe`，不会在 WezTerm 配置加载阶段探测外部进程：
 
 ```text
-pwsh -NoLogo -NoProfile -NoExit -File scripts\pwsh-wezterm.ps1
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -NoExit -Command ". 'scripts\pwsh-wezterm.ps1'; Start-WezTermPowerShell -ProfilePath 'scripts\pwsh-wezterm.ps1'"
 ```
+
+启动脚本在运行时查找 `pwsh`。如果新机器只有 Windows PowerShell 5.1，会直接继续运行；如果安装了 PowerShell 7，则自动把当前终端交给 PowerShell 7。所有 `scripts/*.ps1` 均使用 UTF-8 BOM，以兼容 Windows PowerShell 5.1 对中文脚本的读取。
 
 启动菜单包含：
 
 | 启动项 | 说明 |
 | --- | --- |
 | 打开 Windows PowerShell | 加载 WezTerm 专用 PowerShell 环境 |
-| 打开 PowerShell 7 | 默认推荐 Shell |
+| 打开 PowerShell 7 | 检测到 `pwsh` 时启动 PowerShell 7，否则回退到 Windows PowerShell 5.1 |
 | 打开命令提示符 | 使用 UTF-8 代码页启动 cmd |
 | 打开 Nushell | 可选 Shell，未安装时显示提示 |
 | cxy：以 YOLO 模式启动 Codex | 调用 `codex --yolo` |

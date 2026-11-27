@@ -1,4 +1,4 @@
-function global:Get-RegisteredEnvironment {
+﻿function global:Get-RegisteredEnvironment {
     $registered = @{}
     $registeredPaths = @()
     foreach ($scope in @("Machine", "User")) {

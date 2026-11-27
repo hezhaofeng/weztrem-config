@@ -1,12 +1,12 @@
 local wezterm = require("wezterm")
 local platform = require("utils.platform")()
-local powershell7 = "pwsh"
+local windows_powershell = "powershell.exe"
 local path_separator = platform.is_win and "\\" or "/"
 local scripts_dir = wezterm.config_dir .. path_separator .. "scripts"
 local pwsh_wezterm_profile = scripts_dir .. path_separator .. "pwsh-wezterm.ps1"
 
 local function powershell_args(exe)
-  return { exe, "-NoLogo", "-NoProfile", "-NoExit", "-File", pwsh_wezterm_profile }
+  return { exe, "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-NoExit", "-File", pwsh_wezterm_profile }
 end
 
 local function powershell_quote(value)
@@ -15,7 +15,32 @@ end
 
 local function powershell_command_args(command)
   local bootstrap_command = ". " .. powershell_quote(pwsh_wezterm_profile) .. "; " .. command
-  return { powershell7, "-NoLogo", "-NoProfile", "-NoExit", "-Command", bootstrap_command }
+  return {
+    windows_powershell,
+    "-NoLogo",
+    "-NoProfile",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-NoExit",
+    "-Command",
+    bootstrap_command,
+  }
+end
+
+local function preferred_powershell_args()
+  local bootstrap_command =
+    ". " .. powershell_quote(pwsh_wezterm_profile) .. "; Start-WezTermPowerShell -ProfilePath "
+    .. powershell_quote(pwsh_wezterm_profile)
+  return {
+    windows_powershell,
+    "-NoLogo",
+    "-NoProfile",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-NoExit",
+    "-Command",
+    bootstrap_command,
+  }
 end
 
 local options = {
@@ -24,7 +49,7 @@ local options = {
 }
 
 if platform.is_win then
-  options.default_prog = powershell_args(powershell7)
+  options.default_prog = preferred_powershell_args()
   options.set_environment_variables = {
     LANG = "zh_CN.UTF-8",
     LC_ALL = "zh_CN.UTF-8",
@@ -32,8 +57,8 @@ if platform.is_win then
     PYTHONIOENCODING = "utf-8",
   }
   options.launch_menu = {
-    { label = " 打开 Windows PowerShell", args = powershell_args("powershell") },
-    { label = " 打开 PowerShell 7", args = powershell_args(powershell7) },
+    { label = " 打开 Windows PowerShell", args = powershell_args(windows_powershell) },
+    { label = " 打开 PowerShell 7", args = preferred_powershell_args() },
     { label = " 打开命令提示符", args = { "cmd", "/k", "chcp 65001 > nul" } },
     {
       label = " 打开 Nushell",

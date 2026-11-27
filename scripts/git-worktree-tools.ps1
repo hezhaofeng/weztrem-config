@@ -1,4 +1,4 @@
-function global:Resolve-GitWorktreeMainRepo {
+﻿function global:Resolve-GitWorktreeMainRepo {
     param(
         [string] $MainRepo = ""
     )
