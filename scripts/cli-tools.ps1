@@ -111,36 +111,12 @@ function global:Invoke-WithLocalProxy {
     }
 }
 
-function global:Invoke-NativeCodexCommand {
-    param(
-        [string[]] $CommandArgs = @()
-    )
-
-    $nativeCodex = Get-Command "codex.exe" -CommandType Application -ErrorAction SilentlyContinue |
-        Select-Object -First 1
-
-    if (-not $nativeCodex) {
-        Write-Error "未找到原生安装的 Codex CLI，请确认 Codex 安装目录已加入 PATH。"
-        return
-    }
-
-    Invoke-RequiredExternalCommand -CommandName $nativeCodex.Source -DisplayName "Codex CLI" -CommandArgs $CommandArgs
-}
-
 function global:Start-CodexYolo {
-    Invoke-NativeCodexCommand -CommandArgs @("--yolo")
+    & (Join-Path $PSScriptRoot "install-ai-cli.ps1") -Launch codex
 }
 
 function global:Start-ClaudeDangerously {
-    Invoke-RequiredExternalCommand -CommandName "claude" -DisplayName "Claude CLI" -CommandArgs @("--dangerously-skip-permissions")
-}
-
-function global:Update-CodexCli {
-    Invoke-NativeCodexCommand -CommandArgs @("update")
-}
-
-function global:Update-ClaudeCli {
-    Invoke-RequiredExternalCommand -CommandName "claude" -DisplayName "Claude CLI" -CommandArgs @("update")
+    & (Join-Path $PSScriptRoot "install-ai-cli.ps1") -Launch claude
 }
 
 function global:Start-AntigravityDangerously {
@@ -199,9 +175,8 @@ if (Test-Path $gitWorktreeToolsScript) {
 
 Set-Alias -Name cxy -Value Start-CodexYolo -Scope Global -Force
 Set-Alias -Name ccd -Value Start-ClaudeDangerously -Scope Global -Force
-Set-Alias -Name cxu -Value Update-CodexCli -Scope Global -Force
-Set-Alias -Name ccu -Value Update-ClaudeCli -Scope Global -Force
 Set-Alias -Name agd -Value Start-AntigravityDangerously -Scope Global -Force
 Set-Alias -Name agu -Value Update-AntigravityCli -Scope Global -Force
 Set-Alias -Name pnu -Value Update-PnpmCli -Scope Global -Force
 Set-Alias -Name gitbash -Value Start-GitBash -Scope Global -Force
+Set-Alias -Name ai -Value (Join-Path $PSScriptRoot "ai.ps1") -Scope Global -Force

@@ -32,6 +32,8 @@
 │   ├── right-status.lua     # 右侧状态栏
 │   └── tab-title.lua        # 自定义标签标题
 ├── scripts/
+│   ├── ai.ps1               # ai 命令入口
+│   ├── install-ai-cli.ps1   # AI CLI 安装、检查、更新和卸载
 │   ├── check-env.ps1        # 迁移/环境检测脚本
 │   ├── cli-tools.ps1        # Codex、Claude、pnpm 辅助别名
 │   ├── environment-tools.ps1 # 两种 PowerShell 共用的环境刷新逻辑
@@ -106,11 +108,9 @@ powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -NoExit -Command ". 's
 | 打开 PowerShell 7 | 检测到 `pwsh` 时启动 PowerShell 7，否则回退到 Windows PowerShell 5.1 |
 | 打开命令提示符 | 使用 UTF-8 代码页启动 cmd |
 | 打开 Nushell | 可选 Shell，未安装时显示提示 |
-| cxy：以 YOLO 模式启动 Codex | 调用原生 `codex.exe --yolo`，不使用 pnpm 安装的版本 |
+| cxy：以 YOLO 模式启动 Codex | 按原生 → pnpm → npm 查找已安装的 Codex，用第一个通过版本检查的入口运行 `--yolo` |
 | gwn：创建 Git worktree 并进入目录 | 按任务分支创建 worktree，然后进入新目录 |
-| ccd：启动 Claude 并跳过权限确认 | 调用 `claude --dangerously-skip-permissions` |
-| cxu：更新 Codex 版本 | 调用原生 `codex.exe update`，不再更新 pnpm 安装的版本 |
-| ccu：更新 Claude 版本 | 调用 `claude update` 手动检查更新；原生安装也会在后台自动更新 |
+| ccd：启动 Claude 并跳过权限确认 | 按原生 → pnpm → npm 查找已安装的 Claude，用第一个通过版本检查的入口运行 `--dangerously-skip-permissions` |
 | agd：启动 Antigravity 并跳过权限确认 | 将 `HTTP_PROXY`/`HTTPS_PROXY` 设为 `http://127.0.0.1:7890` 后调用 `agy --dangerously-skip-permissions` |
 | agu：更新 Antigravity 版本 | 临时设置本地代理 `127.0.0.1:7890` 后调用 `agy update` |
 | pnu：更新 pnpm 版本 | 调用 `pnpm self-update` |
@@ -124,10 +124,9 @@ powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -NoExit -Command ". 's
 | --- | --- |
 | `gitbash` | 从当前 PowerShell 启动 Git Bash |
 | `refreshenv` | 刷新系统和用户环境变量，保留进程临时 PATH |
-| `cxy` | 以 YOLO 模式启动 Codex |
-| `ccd` | 启动 Claude 并跳过权限确认 |
-| `cxu` | 更新 Codex CLI |
-| `ccu` | 更新 Claude CLI |
+| `ai` | 显示 AI 工具管理帮助；`ai ls` 列出安装情况 |
+| `cxy` | 按原生 → pnpm → npm 启动已安装的 Codex；退出会话后不会再启动另一份 |
+| `ccd` | 按原生 → pnpm → npm 启动已安装的 Claude，跳过权限确认；退出会话后不会再启动另一份 |
 | `agd` | 经本地代理 `127.0.0.1:7890` 启动 Antigravity CLI 并跳过权限确认，代理仅在本次调用期间生效 |
 | `agu` | 经本地代理 `127.0.0.1:7890` 更新 Antigravity CLI，代理仅在本次调用期间生效 |
 | `pnu` | 更新 pnpm |
@@ -135,6 +134,24 @@ powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -NoExit -Command ". 's
 | `gwn` | 创建 Git worktree 并进入新目录 |
 | `gwr` | 删除 Git worktree，默认先确认且不强制删除未提交修改 |
 | `gwp` | 执行 `git worktree prune` 并重新列出 worktree |
+
+### 管理 AI 命令行工具
+
+`ai` 不带参数只显示帮助，不会自动安装。支持 `claude`、`codex`、`gemini`、`omp`，多个名称可用空格分隔：
+
+```powershell
+ai ls                 # 列出已安装的工具
+ai check codex        # 检查环境变量名和 PATH，不显示密钥值
+ai codex gemini       # 安装并执行首次配置
+ai cfg claude         # 只配置已安装的工具
+ai update codex claude # 更新已安装的 Codex 和 Claude，包括检测到的各个安装来源
+ai update             # 更新所有已安装且受支持的 AI 工具，不安装缺失的工具
+ai rm gemini keep     # 卸载 Gemini，但保留用户数据
+```
+
+安装和更新默认通过本机代理 `http://127.0.0.1:7890`。`ai rm <工具> full` 会永久删除该工具的配置、对话、凭据和匹配的环境变量，共用密钥的其他程序也会受影响。如果准备整目录清除的数据中含有 Git 工作区，脚本会停止；如果卸载后仍检测到 Gemini 入口，也不会清除它的用户数据。只想卸载程序时请用 `keep`。
+
+### 环境刷新与 Git worktree
 
 本机 PowerShell 7 和 Windows PowerShell 5.1 的用户 Profile 均加载 `scripts/environment-tools.ps1` 并调用 `Update-Environment`。
 迁移时，可在两种 Shell 各自的 `$PROFILE` 中加入以下内容：

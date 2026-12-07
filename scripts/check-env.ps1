@@ -329,6 +329,8 @@ Invoke-WezTermConfigCheck
 Test-PathItem -Path (Join-Path $RepoRoot "wezterm.lua") -Category "WezTerm" -Name "入口配置 wezterm.lua" -Level Required
 Test-PathItem -Path (Join-Path $RepoRoot "scripts\pwsh-wezterm.ps1") -Category "WezTerm" -Name "PowerShell 启动脚本" -Level Required
 Test-PathItem -Path (Join-Path $RepoRoot "scripts\cli-tools.ps1") -Category "WezTerm" -Name "CLI 别名脚本" -Level Required
+Test-PathItem -Path (Join-Path $RepoRoot "scripts\ai.ps1") -Category "WezTerm" -Name "AI 工具管理命令" -Level Required
+Test-PathItem -Path (Join-Path $RepoRoot "scripts\install-ai-cli.ps1") -Category "WezTerm" -Name "AI 工具安装脚本" -Level Required
 Test-PathItem -Path (Join-Path $RepoRoot "scripts\environment-tools.ps1") -Category "WezTerm" -Name "环境刷新脚本" -Level Required
 Test-PathItem -Path (Join-Path $RepoRoot "scripts\git-worktree-tools.ps1") -Category "WezTerm" -Name "Git worktree 辅助脚本" -Level Required
 Test-PathItem -Path (Join-Path $RepoRoot "backdrops\space.png") -Category "WezTerm" -Name "背景图片 space.png" -Level Optional -Note "配置当前使用纯色背景，该图片未启用，保留备用。"
@@ -345,8 +347,8 @@ if ($gitBash) {
     Add-CheckResult -Status "WARN" -Category "Shell/启动项" -Name "Git Bash" -Note "固定路径和 PATH 中的 Git 安装目录均未找到 bash.exe。"
 }
 
-Test-CommandTool -Name "codex.exe" -Category "AI CLI/启动项" -Level Optional -DisplayName "原生 Codex CLI" -InstallHint "安装 Codex 桌面应用以使用原生 CLI"
-Test-CommandTool -Name "claude" -Category "AI CLI/启动项" -Level Optional -DisplayName "Claude CLI"
+Test-CommandTool -Name "codex" -Category "AI CLI/启动项" -Level Optional -DisplayName "Codex CLI" -Note "此项检测 PATH；cxy 按原生、pnpm、npm 查找已有安装。" -InstallHint "ai ls codex 查看安装来源；ai codex 安装"
+Test-CommandTool -Name "claude" -Category "AI CLI/启动项" -Level Optional -DisplayName "Claude CLI" -Note "此项检测 PATH；ccd 按原生、pnpm、npm 查找已有安装。" -InstallHint "ai ls claude 查看安装来源；ai claude 安装"
 Test-CommandTool -Name "agy" -Category "AI CLI/启动项" -Level Optional -DisplayName "Antigravity CLI"
 Test-CommandTool -Name "pnpm" -Category "AI CLI/启动项" -Level Optional -DisplayName "pnpm" -InstallHint "corepack enable 或 winget install pnpm.pnpm"
 
