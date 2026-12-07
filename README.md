@@ -106,11 +106,11 @@ powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -NoExit -Command ". 's
 | 打开 PowerShell 7 | 检测到 `pwsh` 时启动 PowerShell 7，否则回退到 Windows PowerShell 5.1 |
 | 打开命令提示符 | 使用 UTF-8 代码页启动 cmd |
 | 打开 Nushell | 可选 Shell，未安装时显示提示 |
-| cxy：以 YOLO 模式启动 Codex | 调用 `codex --yolo` |
+| cxy：以 YOLO 模式启动 Codex | 调用原生 `codex.exe --yolo`，不使用 pnpm 安装的版本 |
 | gwn：创建 Git worktree 并进入目录 | 按任务分支创建 worktree，然后进入新目录 |
 | ccd：启动 Claude 并跳过权限确认 | 调用 `claude --dangerously-skip-permissions` |
-| cxu：更新 Codex 版本 | 调用 `pnpm add -g @openai/codex@latest` |
-| ccu：更新 Claude 版本 | 调用 `claude update` |
+| cxu：更新 Codex 版本 | 调用原生 `codex.exe update`，不再更新 pnpm 安装的版本 |
+| ccu：更新 Claude 版本 | 调用 `claude update` 手动检查更新；原生安装也会在后台自动更新 |
 | agd：启动 Antigravity 并跳过权限确认 | 将 `HTTP_PROXY`/`HTTPS_PROXY` 设为 `http://127.0.0.1:7890` 后调用 `agy --dangerously-skip-permissions` |
 | agu：更新 Antigravity 版本 | 临时设置本地代理 `127.0.0.1:7890` 后调用 `agy update` |
 | pnu：更新 pnpm 版本 | 调用 `pnpm self-update` |

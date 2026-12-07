@@ -111,8 +111,24 @@ function global:Invoke-WithLocalProxy {
     }
 }
 
+function global:Invoke-NativeCodexCommand {
+    param(
+        [string[]] $CommandArgs = @()
+    )
+
+    $nativeCodex = Get-Command "codex.exe" -CommandType Application -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+
+    if (-not $nativeCodex) {
+        Write-Error "未找到原生安装的 Codex CLI，请确认 Codex 安装目录已加入 PATH。"
+        return
+    }
+
+    Invoke-RequiredExternalCommand -CommandName $nativeCodex.Source -DisplayName "Codex CLI" -CommandArgs $CommandArgs
+}
+
 function global:Start-CodexYolo {
-    Invoke-RequiredExternalCommand -CommandName "codex" -DisplayName "Codex CLI" -CommandArgs @("--yolo")
+    Invoke-NativeCodexCommand -CommandArgs @("--yolo")
 }
 
 function global:Start-ClaudeDangerously {
@@ -120,7 +136,7 @@ function global:Start-ClaudeDangerously {
 }
 
 function global:Update-CodexCli {
-    Invoke-RequiredExternalCommand -CommandName "pnpm" -DisplayName "pnpm" -CommandArgs @("add", "-g", "@openai/codex@latest")
+    Invoke-NativeCodexCommand -CommandArgs @("update")
 }
 
 function global:Update-ClaudeCli {

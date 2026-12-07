@@ -345,7 +345,7 @@ if ($gitBash) {
     Add-CheckResult -Status "WARN" -Category "Shell/启动项" -Name "Git Bash" -Note "固定路径和 PATH 中的 Git 安装目录均未找到 bash.exe。"
 }
 
-Test-CommandTool -Name "codex" -Category "AI CLI/启动项" -Level Optional -DisplayName "Codex CLI" -InstallHint "pnpm add -g @openai/codex@latest"
+Test-CommandTool -Name "codex.exe" -Category "AI CLI/启动项" -Level Optional -DisplayName "原生 Codex CLI" -InstallHint "安装 Codex 桌面应用以使用原生 CLI"
 Test-CommandTool -Name "claude" -Category "AI CLI/启动项" -Level Optional -DisplayName "Claude CLI"
 Test-CommandTool -Name "agy" -Category "AI CLI/启动项" -Level Optional -DisplayName "Antigravity CLI"
 Test-CommandTool -Name "pnpm" -Category "AI CLI/启动项" -Level Optional -DisplayName "pnpm" -InstallHint "corepack enable 或 winget install pnpm.pnpm"
