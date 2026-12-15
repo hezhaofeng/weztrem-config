@@ -119,6 +119,10 @@ function global:Start-ClaudeDangerously {
     & (Join-Path $PSScriptRoot "install-ai-cli.ps1") -Launch claude
 }
 
+function global:Start-GeminiYolo {
+    Invoke-RequiredExternalCommand -CommandName "gemini" -DisplayName "Gemini CLI" -CommandArgs @("--approval-mode", "yolo")
+}
+
 function global:Start-AntigravityDangerously {
     # Antigravity 需要经本地代理访问网络，代理只在本次调用期间生效。
     Invoke-WithLocalProxy -ScriptBlock {
@@ -175,6 +179,7 @@ if (Test-Path $gitWorktreeToolsScript) {
 
 Set-Alias -Name cxy -Value Start-CodexYolo -Scope Global -Force
 Set-Alias -Name ccd -Value Start-ClaudeDangerously -Scope Global -Force
+Set-Alias -Name gay -Value Start-GeminiYolo -Scope Global -Force
 Set-Alias -Name agd -Value Start-AntigravityDangerously -Scope Global -Force
 Set-Alias -Name agu -Value Update-AntigravityCli -Scope Global -Force
 Set-Alias -Name pnu -Value Update-PnpmCli -Scope Global -Force

@@ -12,7 +12,7 @@
 - 状态栏：右侧显示日期时间和电池状态。
 - 快捷键：禁用默认键盘绑定；保留 WezTerm 默认鼠标绑定，以支持 Codex、Claude 等全屏终端程序。
 - 窗口：启动时自动最大化，规避跨 DPI 显示器切换时窗口自行缩小的上游问题（wezterm/wezterm#4915、#5022）；仅对启动时的首个窗口生效。
-- 启动器：集成 PowerShell、cmd、Nushell、Codex、Git worktree、Claude、Antigravity、pnpm 更新和 Git Bash。
+- 启动器：集成 PowerShell、cmd、Nushell、Codex、Git worktree、Claude、Gemini、Antigravity、pnpm 更新和 Git Bash。
 
 ## 目录结构
 
@@ -35,7 +35,7 @@
 │   ├── ai.ps1               # ai 命令入口
 │   ├── install-ai-cli.ps1   # AI CLI 安装、检查、更新和卸载
 │   ├── check-env.ps1        # 迁移/环境检测脚本
-│   ├── cli-tools.ps1        # Codex、Claude、pnpm 辅助别名
+│   ├── cli-tools.ps1        # Codex、Claude、Gemini、pnpm 辅助别名
 │   ├── environment-tools.ps1 # 两种 PowerShell 共用的环境刷新逻辑
 │   ├── git-worktree-tools.ps1 # Git worktree 工作流别名
 │   └── pwsh-wezterm.ps1     # WezTerm 专用 PowerShell 启动脚本
@@ -62,6 +62,7 @@
 - Nushell：`nu`
 - Codex CLI：`codex`
 - Claude CLI：`claude`
+- Gemini CLI：`gemini`
 - Antigravity CLI：`agy`，启动和更新使用本地代理 `127.0.0.1:7890`
 - pnpm：`pnpm`
 - Git Bash：优先使用 `D:\software\Git\bin\bash.exe`，不存在时从 PATH 中的 Git 安装位置查找
@@ -111,6 +112,7 @@ powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -NoExit -Command ". 's
 | cxy：以 YOLO 模式启动 Codex | 按原生 → pnpm → npm 查找已安装的 Codex，用第一个通过版本检查的入口运行 `--yolo` |
 | gwn：创建 Git worktree 并进入目录 | 按任务分支创建 worktree，然后进入新目录 |
 | ccd：启动 Claude 并跳过权限确认 | 按原生 → pnpm → npm 查找已安装的 Claude，用第一个通过版本检查的入口运行 `--dangerously-skip-permissions` |
+| gay：以 YOLO 模式启动 Gemini | 调用 `gemini --approval-mode yolo` |
 | agd：启动 Antigravity 并跳过权限确认 | 将 `HTTP_PROXY`/`HTTPS_PROXY` 设为 `http://127.0.0.1:7890` 后调用 `agy --dangerously-skip-permissions` |
 | agu：更新 Antigravity 版本 | 临时设置本地代理 `127.0.0.1:7890` 后调用 `agy update` |
 | pnu：更新 pnpm 版本 | 调用 `pnpm self-update` |
@@ -127,6 +129,7 @@ powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -NoExit -Command ". 's
 | `ai` | 显示 AI 工具管理帮助；`ai ls` 列出安装情况 |
 | `cxy` | 按原生 → pnpm → npm 启动已安装的 Codex；退出会话后不会再启动另一份 |
 | `ccd` | 按原生 → pnpm → npm 启动已安装的 Claude，跳过权限确认；退出会话后不会再启动另一份 |
+| `gay` | 运行 `gemini --approval-mode yolo`，自动批准工具调用，仅在可信目录中使用 |
 | `agd` | 经本地代理 `127.0.0.1:7890` 启动 Antigravity CLI 并跳过权限确认，代理仅在本次调用期间生效 |
 | `agu` | 经本地代理 `127.0.0.1:7890` 更新 Antigravity CLI，代理仅在本次调用期间生效 |
 | `pnu` | 更新 pnpm |
