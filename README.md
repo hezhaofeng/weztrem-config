@@ -7,6 +7,7 @@
 - 默认 Shell：Windows 下通过 `powershell.exe` 启动 `scripts/pwsh-wezterm.ps1`；检测到 PowerShell 7 时自动切换到 `pwsh`，否则使用 Windows PowerShell 5.1。
 - 渲染后端：`WebGpu`，优先使用高性能 GPU，`max_fps = 60`；光标缓动为 Constant，`animation_fps = 1` 以降低空闲功耗。
 - 主题配色：`Gruvbox dark, medium (base16)`。
+- 默认字体：`JetBrainsMono NF`，字号 13。
 - 背景：使用纯色 `#161A22`，关闭透明和 Windows 背景特效以降低全屏/还原时的合成压力。
 - 标签栏：自定义胶囊标签、进程图标、管理员标识、未读输出提示。
 - 状态栏：右侧显示日期时间和电池状态。
