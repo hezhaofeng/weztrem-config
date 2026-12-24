@@ -68,8 +68,6 @@ if platform.is_win then
     { label = " gwn：创建 Git worktree 并进入目录", args = powershell_command_args("gwn") },
     { label = "󰚰 ccd：启动 Claude 并跳过权限确认", args = powershell_command_args("ccd") },
     { label = "󰚰 gay：以 YOLO 模式启动 Gemini", args = powershell_command_args("gay") },
-    { label = "󰚰 agd：启动 Antigravity 并跳过权限确认", args = powershell_command_args("agd") },
-    { label = "󰚰 agu：更新 Antigravity 版本", args = powershell_command_args("agu") },
     {
       label = "󰏗 pnu：更新 pnpm 版本",
       args = powershell_command_args("pnu"),

@@ -350,7 +350,6 @@ if ($gitBash) {
 Test-CommandTool -Name "codex" -Category "AI CLI/启动项" -Level Optional -DisplayName "Codex CLI" -Note "此项检测 PATH；cxy 按原生、pnpm、npm 查找已有安装。" -InstallHint "ai ls codex 查看安装来源；ai codex 安装"
 Test-CommandTool -Name "claude" -Category "AI CLI/启动项" -Level Optional -DisplayName "Claude CLI" -Note "此项检测 PATH；ccd 按原生、pnpm、npm 查找已有安装。" -InstallHint "ai ls claude 查看安装来源；ai claude 安装"
 Test-CommandTool -Name "gemini" -Category "AI CLI/启动项" -Level Optional -DisplayName "Gemini CLI" -InstallHint "ai ls gemini 查看安装来源；ai gemini 安装"
-Test-CommandTool -Name "agy" -Category "AI CLI/启动项" -Level Optional -DisplayName "Antigravity CLI"
 Test-CommandTool -Name "pnpm" -Category "AI CLI/启动项" -Level Optional -DisplayName "pnpm" -InstallHint "corepack enable 或 winget install pnpm.pnpm"
 
 Test-CommandTool -Name "stylua" -Category "开发工具" -Level Optional -DisplayName "StyLua 格式化" -Note "AGENTS.md 约定改动 Lua 后执行 stylua ." -InstallHint "winget install JohnnyMorganz.StyLua"

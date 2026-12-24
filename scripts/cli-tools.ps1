@@ -79,38 +79,6 @@ function global:Start-OptionalCommand {
     }
 }
 
-function global:Invoke-WithLocalProxy {
-    param(
-        [Parameter(Mandatory)]
-        [scriptblock] $ScriptBlock,
-
-        [string] $ProxyUrl = "http://127.0.0.1:7890"
-    )
-
-    # Windows 环境变量名不区分大小写，设置 HTTP_PROXY 即同时覆盖 http_proxy。
-    $proxyVariableNames = @("HTTP_PROXY", "HTTPS_PROXY")
-    $originalValues = @{}
-    foreach ($name in $proxyVariableNames) {
-        $originalValues[$name] = [Environment]::GetEnvironmentVariable($name)
-        [Environment]::SetEnvironmentVariable($name, $ProxyUrl)
-    }
-
-    try {
-        & $ScriptBlock
-    }
-    finally {
-        # 代理只作用于被包装的命令，结束后恢复原值。原本不存在的变量必须显式删除：
-        # PowerShell 7 下用 SetEnvironmentVariable 传 $null 不会删除变量，而是留下一个空值。
-        foreach ($name in $proxyVariableNames) {
-            if ($null -eq $originalValues[$name]) {
-                Remove-Item -Path "Env:$name" -ErrorAction SilentlyContinue
-            } else {
-                [Environment]::SetEnvironmentVariable($name, $originalValues[$name])
-            }
-        }
-    }
-}
-
 function global:Start-CodexYolo {
     & (Join-Path $PSScriptRoot "install-ai-cli.ps1") -Launch codex
 }
@@ -121,19 +89,6 @@ function global:Start-ClaudeDangerously {
 
 function global:Start-GeminiYolo {
     Invoke-RequiredExternalCommand -CommandName "gemini" -DisplayName "Gemini CLI" -CommandArgs @("--approval-mode", "yolo")
-}
-
-function global:Start-AntigravityDangerously {
-    # Antigravity 需要经本地代理访问网络，代理只在本次调用期间生效。
-    Invoke-WithLocalProxy -ScriptBlock {
-        Invoke-RequiredExternalCommand -CommandName "agy" -DisplayName "Antigravity CLI" -CommandArgs @("--dangerously-skip-permissions")
-    }
-}
-
-function global:Update-AntigravityCli {
-    Invoke-WithLocalProxy -ScriptBlock {
-        Invoke-RequiredExternalCommand -CommandName "agy" -DisplayName "Antigravity CLI" -CommandArgs @("update")
-    }
 }
 
 function global:Update-PnpmCli {
@@ -180,8 +135,6 @@ if (Test-Path $gitWorktreeToolsScript) {
 Set-Alias -Name cxy -Value Start-CodexYolo -Scope Global -Force
 Set-Alias -Name ccd -Value Start-ClaudeDangerously -Scope Global -Force
 Set-Alias -Name gay -Value Start-GeminiYolo -Scope Global -Force
-Set-Alias -Name agd -Value Start-AntigravityDangerously -Scope Global -Force
-Set-Alias -Name agu -Value Update-AntigravityCli -Scope Global -Force
 Set-Alias -Name pnu -Value Update-PnpmCli -Scope Global -Force
 Set-Alias -Name gitbash -Value Start-GitBash -Scope Global -Force
 Set-Alias -Name ai -Value (Join-Path $PSScriptRoot "ai.ps1") -Scope Global -Force
